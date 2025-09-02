@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>FTP Modo Pasivo Explicado con Diagrama</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #fff;
+      color: #222;
+      line-height: 1.6;
+      margin: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #003366;
+    }
+    .explicacion {
+      max-width: 900px;
+      margin: 0 auto 30px auto;
+      background: #f4f8ff;
+      border: 2px solid #003366;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    svg {
+      display: block;
+      margin: 20px auto;
+      background: #ffffff;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
+    .etiqueta {
+      font-size: 13px;
+      fill: #000;
+      font-family: Arial, sans-serif;
+    }
+    .nota {
+      background: #ffffe0;
+      border: 1px solid #bbb;
+      padding: 15px;
+      border-radius: 6px;
+      max-width: 900px;
+      margin: 20px auto;
+    }
+    code {
+      background: #eee;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 90%;
+    }
+  </style>
+</head>
+<body>
+  <h1>FTP en Modo Pasivo</h1>
+  
+  <div class="explicacion">
+    <h2>¿Cómo funciona?</h2>
+    <p>
+      FTP utiliza dos conexiones distintas:
+    </p>
+    <ul>
+      <li><strong>Canal de Control</strong>: Siempre se abre de cliente &rarr; servidor en el puerto <strong>21</strong>. Aquí viajan comandos (<code>USER</code>, <code>PASS</code>, <code>PASV</code>, etc.).</li>
+      <li><strong>Canal de Datos</strong>: Es donde circulan los archivos. El puerto lo define el servidor, y en modo pasivo
+        <em>el cliente también inicia esta conexión</em>.</li>
+    </ul>
+    <p>
+      El modo pasivo se inventó para resolver un problema: en el modo activo, el servidor necesitaba abrir una conexión 
+      hacia el cliente, y eso fallaba detrás de NAT o firewalls.  
+      En pasivo, el servidor simplemente dice: “yo escucharé en un puerto X, por favor, conéctate tú a mí”.
+    </p>
+  </div>
+
+  <svg width="1000" height="600">
+
+    <!-- Cliente -->
+    <rect x="70" y="100" width="200" height="80" fill="#add8e6" stroke="#000" rx="10"/>
+    <text x="170" y="145" text-anchor="middle" class="etiqueta">Cliente FTP</text>
+
+    <!-- Servidor -->
+    <rect x="730" y="100" width="200" height="80" fill="#ffcccc" stroke="#000" rx="10"/>
+    <text x="830" y="145" text-anchor="middle" class="etiqueta">Servidor FTP</text>
+
+    <!-- Paso 1: conexión de control -->
+    <line x1="270" y1="120" x2="730" y2="120" stroke="#003366" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="500" y="110" text-anchor="middle" class="etiqueta">1. Cliente abre conexión al puerto 21</text>
+
+    <!-- Paso 2: comando PASV -->
+    <line x1="270" y1="140" x2="730" y2="140" stroke="#0066cc" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="500" y="160" text-anchor="middle" class="etiqueta">2. El cliente envía comando "PASV"</text>
+
+    <!-- Paso 3: respuesta con puerto -->
+    <line x1="730" y1="160" x2="270" y2="160" stroke="#cc6600" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="500" y="180" text-anchor="middle" class="etiqueta">3. El servidor responde: "usaré IP + puerto dinámico"</text>
+
+    <!-- Puerto dinámico en servidor -->
+    <rect x="760" y="280" width="150" height="50" fill="#ffe4b5" stroke="#000" rx="6"/>
+    <text x="835" y="310" text-anchor="middle" class="etiqueta">Puerto dinámico</text>
+
+    <!-- Paso 4: conexión de datos -->
+    <line x1="270" y1="300" x2="760" y2="305" stroke="#008000" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="500" y="290" text-anchor="middle" class="etiqueta">4. Cliente inicia conexión de datos a ese puerto</text>
+
+    <!-- Paso 5: transferencia -->
+    <line x1="270" y1="330" x2="760" y2="345" stroke="#009933" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrow)" />
+    <text x="500" y="360" text-anchor="middle" class="etiqueta">5. Transferencia de archivos usando el canal de datos</text>
+
+    <!-- Definir flechas -->
+    <defs>
+      <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#000"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <div class="nota">
+    <strong>Claves para recordar:</strong>
+    <ul>
+      <li>El puerto <code>21</code> es <em>solo</em> para control.</li>
+      <li>El servidor “presta” un puerto alternativo cada vez que debe transferirse un archivo (puerto dinámico).</li>
+      <li>El cliente siempre es quien abre la conexión, tanto de control como de datos.  
+        Eso evita que un firewall bloquee la operación porque nunca recibe llamadas entrantes inesperadas.</li>
+      <li>Por eso, el modo pasivo es el preferido en la mayoría de redes modernas.</li>
+    </ul>
+  </div>
+</body>
+</html>
